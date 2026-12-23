@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Estimate SP from Idle Heroes auction stats, compare copies, plan merges and calculate lineup costs.">
-<meta name="theme-color" content="#090f1b"><title>Carlito’s SP Lens v1.13.1 • Idle Heroes</title>
+<meta name="theme-color" content="#090f1b"><title>Carlito’s SP Lens v1.13.2 • Idle Heroes</title>
 <style>*{box-sizing:border-box}
 :root{--ink:#142f31;--muted:#546c6b;--green:#076b5d;--line:#dbe5e1;--pale:#edf6f2;--paper:white}
 body{margin:0;font:15px/1.55 "Segoe UI",Arial,sans-serif;color:var(--ink);background:linear-gradient(#e8f2ee70,transparent 460px),#f5f7f5;font-variant-numeric:tabular-nums}
@@ -350,7 +350,6 @@ th{background:#1c2b41;color:#cbdaeb}tbody tr:hover{background:#193045}
 .curveCosts span,.curveResult small{white-space:nowrap}
 #awPayOption abbr{text-decoration:none;cursor:help}
 .swatch{display:inline-block;width:24px;border-top:3px solid var(--tone);vertical-align:middle;margin-right:8px}
-.swatch.dashed{border-top-style:dashed}
 @media(max-width:820px){
  #curveResults{gap:6px}
  .curveResult{padding:10px;font-size:14px}
@@ -367,8 +366,8 @@ th{background:#1c2b41;color:#cbdaeb}tbody tr:hover{background:#193045}
  #curveGoals{gap:4px}
  #curveGoals button{flex:1;padding:8px 6px}
  .curveControls>div{width:100%}
- .curveControls .check{margin:4px 0}
- #curveBudget{width:120px}
+ .curveControls>label{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+ #curveBudget{width:48%;margin:0}
  #awaken>.modebar{display:grid;grid-template-columns:1fr 1fr}
  .curveGrid text{font-size:11px}
  .curveHeading{margin-top:16px;gap:2px}
@@ -709,7 +708,6 @@ footer>details{border-bottom:1px solid var(--line)}
 <button data-points="60">60</button><button data-points="100">100</button><button data-points="150">150</button><button data-points="200">200</button><button data-points="300">300</button><button data-points="600">600</button>
 </div></div>
 <label>Starting CSG<input type="number" id="curveBudget" min="0" step="1" inputmode="numeric"></label>
-<label class="check"><input type="checkbox" id="curveStone">Compare with one B stone</label>
 </div>
 <div class="line curveHeading"><b id="curveTarget"></b><small>Tap or drag to change budget</small></div>
 <div id="curvePlot"></div>
@@ -718,7 +716,7 @@ footer>details{border-bottom:1px solid var(--line)}
 <details class="raceNotes"><summary>How to read the curves</summary>
 <p>Each line shows your chance of reaching the target. The 90% amount is the starting CSG that covered 9 in 10 simulated runs.</p>
 <p>The chart shows the budget in Contract Starry Gems (CSG). Each paid roll costs 100 CSG. You can count regular SG toward this budget at the same rate. Copies at or below the cutoff are retired after each roll and their CSG refunds fund later rolls.</p>
-<p>Solid lines start with zero points and no stones. Dashed lines use one B stone first, including its rolled points and any eligible retirement refund. S–SSS uses the minimum 18 points. The simulation replays the same draws for all three thresholds. Results are estimates.</p>
+<p>All three curves start at zero points without stones. Use Session or Gala to include your stones. S–SSS uses the minimum 18 points. The simulation replays the same draws for all three thresholds. Results are estimates.</p>
 </details>
 </div>
 <div id="planner" hidden>
@@ -1056,7 +1054,7 @@ footer>details{border-bottom:1px solid var(--line)}
 <p>Same-hero bonus is modeled as 10% rounded down per copy. After promotion, 50% of excess carries over. The game rounded 3,205 down to 1,602 on Limit Break. The simulator applies that rounding to every tier.</p>
 <p>The blue counter shows equipped SP first and the cap second. For example, 9,900 / 9,938 leaves 38 SP available. Enter 9,938 as the known cap. Whole speed values on the stat panel can hide hundredths.</p>
 <p>At X, 3,000 points fill a bar and add 60 total stats. Limit Break adds 60 before applying the carryover. The X replay shows two SP readings assumed to be maxed. The first is 118 SP below the curve. The second matches it. Other X estimates still use the curve.</p>
-</details><div class="foot"><span>Unofficial Idle Heroes tool</span><span>Carlito’s SP Lens v1.13.1</span></div>
+</details><div class="foot"><span>Unofficial Idle Heroes tool</span><span>Carlito’s SP Lens v1.13.2</span></div>
 </footer>
 </main>
 <script>'use strict';
@@ -1552,10 +1550,10 @@ function finishRate(required,budget){
   }
   return lo/required.length;
 }
-function retirementCurves(gap,stone=false){
+function retirementCurves(gap){
   return [5,8,11].map((retire,i)=>({
-    tier:['D+','C+','B+'][i],color:['#f9cb58','#cc8bff','#57e5a7'][i],stone,
-    ...racePlan({gap,retire,budget:0,inventory:[0,Number(stone),0,0,0,0]})
+    tier:['D+','C+','B+'][i],color:['#f9cb58','#cc8bff','#57e5a7'][i],
+    ...racePlan({gap,retire,budget:0,inventory:[0,0,0,0,0,0]})
   }));
 }
 const copyShop=[
@@ -2824,13 +2822,8 @@ const prizeArt=[
   let points=200,series=[],axis;
   const rateText=p=>p===1?'100%':p>.999?'>99.9%':p>0&&p<.001?'<0.1%':(p*100).toFixed(1)+'%';
   function loadCurves(resetBudget){
-    const withStone=$('curveStone').checked;
-    const rows=stone=>{
-      const key=points+'-'+stone;
-      if(!cache.has(key))cache.set(key,retirementCurves(points,stone));
-      return cache.get(key);
-    };
-    series=[...rows(false),...(withStone?rows(true):[])];
+    if(!cache.has(points))cache.set(points,retirementCurves(points));
+    series=cache.get(points);
     select('[data-points]',points,'points');
     if(resetBudget)$('curveBudget').value=series[1].median;
     $('curveTarget').textContent='Chance of reaching '+points+' points';
@@ -2857,13 +2850,13 @@ const prizeArt=[
     }
     // Render the empirical CDF as steps. Combine equal costs into a single jump.
     const lines=series.map(row=>{
-      const {required,stone,color,tier}=row;
+      const {required,color,tier}=row;
       let d='M'+left+' '+base;
       for(let i=0;i<required.length;i++){
         if(required[i]===required[i+1])continue;
         d+='H'+x(required[i]).toFixed(2)+'V'+y((i+1)/required.length).toFixed(2);
       }
-      return `<path d="${d}H${right}" stroke="${color}" stroke-width="${stone?2:2.6}" ${stone?'stroke-dasharray="6 5"':''}><title>Through ${tier}${stone?' with B stone':''}</title></path>`;
+      return `<path d="${d}H${right}" stroke="${color}" stroke-width="2.6"><title>Through ${tier}</title></path>`;
     });
     plot.innerHTML=`<svg width="100%" height="${base+26}" role="img" aria-label="Chance of reaching ${points} points by starting CSG and retirement threshold">
       <g class="curveGrid">${svg.join('')}</g><g fill="none" stroke-linejoin="round" class="curveLines">${lines.join('')}</g><g id="budgetMarker"></g></svg>`;
@@ -2879,9 +2872,9 @@ const prizeArt=[
     const cx=x(amount);
     const rates=series.map(o=>finishRate(o.required,amount));
     marker.innerHTML=amount>limit?'':`<path d="M${cx} ${top}V${base}" stroke="#d5e0ee" stroke-dasharray="3 4"/>`+
-      series.map((r,i)=>`<circle cx="${cx}" cy="${y(rates[i])}" r="4" stroke="${r.color}" stroke-width="2" fill="${r.stone?'#111c2c':r.color}"/>`).join('');
+      series.map((r,i)=>`<circle cx="${cx}" cy="${y(rates[i])}" r="4" stroke="${r.color}" stroke-width="2" fill="${r.color}"/>`).join('');
     out.innerHTML=series.map((r,i)=>`<div class="curveResult" style="--tone:${r.color}">
-      <div><span class="swatch ${r.stone?'dashed':''}"></span>Through ${r.tier}${r.stone?' + B stone':''}</div>
+      <div><span class="swatch"></span>Through ${r.tier}</div>
       <strong>${rateText(rates[i])}</strong> <small>at ${fmt(amount)} CSG</small>
       <div class="small curveCosts"><span>50% · ${fmt(r.median)} CSG</span><span>90% · ${fmt(r.p90)} CSG</span></div></div>`).join('');
   }
@@ -2896,7 +2889,6 @@ const prizeArt=[
   plot.onpointerdown=e=>{plot.setPointerCapture(e.pointerId);pickBudget(e)};
   plot.onpointermove=e=>{if(plot.hasPointerCapture(e.pointerId))pickBudget(e)};
   $('curveBudget').oninput=updateBudget;
-  $('curveStone').onchange=()=>loadCurves(false);
   all('[data-points]').forEach(b=>b.onclick=()=>{points=+b.dataset.points;loadCurves(true)});
   new ResizeObserver(drawCurves).observe(plot);
   all('[data-mode]').forEach(b=>b.onclick=()=>{
