@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Estimate SP from Idle Heroes auction stats, compare copies, plan merges and calculate lineup costs.">
-<meta name="theme-color" content="#090f1b"><title>Carlito’s SP Lens v1.13.0 • Idle Heroes</title>
+<meta name="theme-color" content="#090f1b"><title>Carlito’s SP Lens v1.13.1 • Idle Heroes</title>
 <style>*{box-sizing:border-box}
 :root{--ink:#142f31;--muted:#546c6b;--green:#076b5d;--line:#dbe5e1;--pale:#edf6f2;--paper:white}
 body{margin:0;font:15px/1.55 "Segoe UI",Arial,sans-serif;color:var(--ink);background:linear-gradient(#e8f2ee70,transparent 460px),#f5f7f5;font-variant-numeric:tabular-nums}
@@ -346,6 +346,9 @@ th{background:#1c2b41;color:#cbdaeb}tbody tr:hover{background:#193045}
 .curveResult{background:#0b1524;border-radius:12px;padding:14px 18px}
 .curveResult strong{font-size:26px;color:var(--tone)}
 .curveResult .small{color:var(--muted)}
+.curveCosts{display:flex;flex-wrap:wrap;gap:2px 12px}
+.curveCosts span,.curveResult small{white-space:nowrap}
+#awPayOption abbr{text-decoration:none;cursor:help}
 .swatch{display:inline-block;width:24px;border-top:3px solid var(--tone);vertical-align:middle;margin-right:8px}
 .swatch.dashed{border-top-style:dashed}
 @media(max-width:820px){
@@ -356,7 +359,8 @@ th{background:#1c2b41;color:#cbdaeb}tbody tr:hover{background:#193045}
 @media(max-width:650px){
  #curveResults{grid-template-columns:1fr}
  .curveResult{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 6px;padding:9px 12px}
- .curveResult strong{font-size:21px}
+ .curveResult strong{font-size:21px;text-align:right}
+ .curveCosts{gap:2px 8px}
  .curveResult small{grid-row:2;grid-column:2;text-align:right}
  .curveResult .small,.curveResult small{font-size:12px}
  .curveControls{gap:9px 14px;align-items:center}
@@ -704,16 +708,16 @@ footer>details{border-bottom:1px solid var(--line)}
 <div class="modebar" id="curveGoals" role="group" aria-labelledby="curveLabel">
 <button data-points="60">60</button><button data-points="100">100</button><button data-points="150">150</button><button data-points="200">200</button><button data-points="300">300</button><button data-points="600">600</button>
 </div></div>
-<label>Starting SG + CSG<input type="number" id="curveBudget" min="0" step="1" inputmode="numeric"></label>
+<label>Starting CSG<input type="number" id="curveBudget" min="0" step="1" inputmode="numeric"></label>
 <label class="check"><input type="checkbox" id="curveStone">Compare with one B stone</label>
 </div>
 <div class="line curveHeading"><b id="curveTarget"></b><small>Tap or drag to change budget</small></div>
 <div id="curvePlot"></div>
-<p class="small" id="curveAxis">Starting budget in SG + CSG</p>
+<p class="small" id="curveAxis">Starting budget (CSG)</p>
 <div id="curveResults" aria-live="polite"></div>
 <details class="raceNotes"><summary>How to read the curves</summary>
-<p>Each line shows the share of simulated runs that reach your target at or below the starting budget. For example, 90% means 9 in 10 simulated runs finished. A point on the left needs fewer gems.</p>
-<p>Each roll costs 100 gems. Retire every copy at or below the chosen tier immediately and reuse the CSG. Higher copies stay in your inventory. You must afford each roll before receiving its refund.</p>
+<p>Each line shows your chance of reaching the target. The 90% amount is the starting CSG that covered 9 in 10 simulated runs.</p>
+<p>The chart shows the budget in Contract Starry Gems (CSG). Each paid roll costs 100 CSG. You can count regular SG toward this budget at the same rate. Copies at or below the cutoff are retired after each roll and their CSG refunds fund later rolls.</p>
 <p>Solid lines start with zero points and no stones. Dashed lines use one B stone first, including its rolled points and any eligible retirement refund. S–SSS uses the minimum 18 points. The simulation replays the same draws for all three thresholds. Results are estimates.</p>
 </details>
 </div>
@@ -764,13 +768,13 @@ footer>details{border-bottom:1px solid var(--line)}
 </div>
 <small>Use a higher cutoff for random non-trans heroes to recycle more of their high rolls.</small>
 <details class="inventory"><summary>Guaranteed stones on hand</summary><div id="stoneInputs"></div>
-<small>Uses your stones from B− to A+ before spending gems. Prize stones arrive after the event.</small></details>
+<small>Uses your stones from B− to A+ before spending SG or CSG. Prize stones arrive after the event.</small></details>
 <div id="gap" class="hint"></div>
 <button id="planRun" class="wide block">Estimate CSG &amp; score</button>
 </div>
 <div id="projection" class="card" aria-live="polite"></div>
 <details class="raceNotes"><summary>How the estimate works</summary>
-<p>Each roll uses one copy. Stones go first, from B− to A+. Paid rolls use 100 gems each, spending SG first and covering the rest with CSG. Only CSG pays for shop copies. Retirement refunds become available after each roll.</p>
+<p>Each roll uses one copy. Stones go first, from B− to A+. Each paid roll costs 100, using SG first and CSG for the balance. Only CSG pays for shop copies. Retirement refunds become available after each roll.</p>
 <p>Each new multiple of 20 points earns one chest, even on a stone roll. Earlier milestones are already counted in your starting inventory. The planner treats each chest as one usable copy and assumes immediate redemption.</p>
 <p>Starting CSG covers the largest shortfall before any refund, including purchases. Score estimates continue beyond the target until funds or copies run out. The 5th and 95th percentiles describe the low and high ends of simulated outcomes.</p>
 <p>Starry Gem odds apply to paid rolls. Grouped S–SSS rolls count as S for points and refunds. Sacred Crystal rolls are excluded. Add their earned points and remaining copies to your inputs. Leaderboard cutoffs are your estimates. No live rankings are fetched.</p></details>
@@ -793,7 +797,7 @@ footer>details{border-bottom:1px solid var(--line)}
 <div class="heroChoice"><a href="#gallery"><span id="awPortrait"></span><span><b id="awHeroName">Choose a hero</b><small id="awHeroInfo"></small></span></a><button class="link" id="awClearHero" hidden>Clear</button></div>
 <div class="stat"><img id="sourceArt" width="44" height="44" alt=""><label class="wide">Awakening source<select id="awSource"></select></label></div>
 <label class="check" id="splitOption"><input type="checkbox" id="awSplit">Use community S / SS / SSS split</label>
-<label class="check" id="awPayOption"><input type="checkbox" id="awPay">Use Contract Starry Gems (CSG)</label>
+<label class="check" id="awPayOption"><input type="checkbox" id="awPay">Use <abbr title="Contract Starry Gems">CSG</abbr></label>
 <div class="formrow">
 <label>Awakenings<input type="number" id="awN" min="1" max="1000000" step="1" inputmode="numeric" value="10"></label>
 <label>Target tier<select id="awTier"></select></label>
@@ -1052,7 +1056,7 @@ footer>details{border-bottom:1px solid var(--line)}
 <p>Same-hero bonus is modeled as 10% rounded down per copy. After promotion, 50% of excess carries over. The game rounded 3,205 down to 1,602 on Limit Break. The simulator applies that rounding to every tier.</p>
 <p>The blue counter shows equipped SP first and the cap second. For example, 9,900 / 9,938 leaves 38 SP available. Enter 9,938 as the known cap. Whole speed values on the stat panel can hide hundredths.</p>
 <p>At X, 3,000 points fill a bar and add 60 total stats. Limit Break adds 60 before applying the carryover. The X replay shows two SP readings assumed to be maxed. The first is 118 SP below the curve. The second matches it. Other X estimates still use the curve.</p>
-</details><div class="foot"><span>Unofficial Idle Heroes tool</span><span>Carlito’s SP Lens v1.13.0</span></div>
+</details><div class="foot"><span>Unofficial Idle Heroes tool</span><span>Carlito’s SP Lens v1.13.1</span></div>
 </footer>
 </main>
 <script>'use strict';
@@ -1512,7 +1516,7 @@ function racePlan({gap,budget,retire,inventory},draw){
   if(![gap,budget,...inventory].every(n=>Number.isSafeInteger(n)&&n>=0)||inventory.length!==6||![ -1,5,8,11 ].includes(retire))
     throw Error('Enter whole, nonnegative amounts.');
   checkPointGap(gap);
-  if(budget>100000000||inventory.some(n=>n>10000))throw Error('Plan at most 100 million gems and 10,000 of each stone.');
+  if(budget>100000000||inventory.some(n=>n>10000))throw Error('Plan at most 100 million CSG and 10,000 of each stone.');
   let seed=248361;
   const rng=draw||(()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296});
   const api=typeof module!=='undefined'?require('./awakening'):{awakeningChart,awakeningPick,totalWeight,retirement};
@@ -1571,7 +1575,7 @@ function* forecastSteps({goal,score=0,budget=0,sg=0,copies=null,stock=copyShop.m
   if(stock.some((n,i)=>n>copyShop[i].limit))throw Error('Check the remaining shop limits.');
   checkPointGap(goal-score);
   if(Math.max(score,goal,budget,sg)>100000000||inventory.some(n=>n>10000))
-    throw Error('Scores and gem balances can be up to 100 million each. Use at most 10,000 of each stone.');
+    throw Error('Scores and SG or CSG balances can be up to 100 million each. Use at most 10,000 of each stone.');
   const api=typeof module!=='undefined'?require('./awakening'):{awakeningChart,awakeningPick,totalWeight,retirement};
   const charts=[api.awakeningChart(),...inventory.map((_,k)=>api.awakeningChart(k+2))];
   const stones=inventory.reduce((a,b)=>a+b,0);
@@ -2861,7 +2865,7 @@ const prizeArt=[
       }
       return `<path d="${d}H${right}" stroke="${color}" stroke-width="${stone?2:2.6}" ${stone?'stroke-dasharray="6 5"':''}><title>Through ${tier}${stone?' with B stone':''}</title></path>`;
     });
-    plot.innerHTML=`<svg width="100%" height="${base+26}" role="img" aria-label="Chance of reaching ${points} points by starting budget and retirement threshold">
+    plot.innerHTML=`<svg width="100%" height="${base+26}" role="img" aria-label="Chance of reaching ${points} points by starting CSG and retirement threshold">
       <g class="curveGrid">${svg.join('')}</g><g fill="none" stroke-linejoin="round" class="curveLines">${lines.join('')}</g><g id="budgetMarker"></g></svg>`;
     updateBudget();
   }
@@ -2869,7 +2873,7 @@ const prizeArt=[
     if(!axis)return;
     const amount=val('curveBudget'),out=$('curveResults'),marker=$('budgetMarker');
     if(!Number.isSafeInteger(amount)||amount<0){
-      marker.innerHTML='';out.textContent='Enter a whole, nonnegative gem budget.';return;
+      marker.innerHTML='';out.textContent='Enter a whole number of CSG, zero or more.';return;
     }
     const {x,y,top,base,limit}=axis;
     const cx=x(amount);
@@ -2878,8 +2882,8 @@ const prizeArt=[
       series.map((r,i)=>`<circle cx="${cx}" cy="${y(rates[i])}" r="4" stroke="${r.color}" stroke-width="2" fill="${r.stone?'#111c2c':r.color}"/>`).join('');
     out.innerHTML=series.map((r,i)=>`<div class="curveResult" style="--tone:${r.color}">
       <div><span class="swatch ${r.stone?'dashed':''}"></span>Through ${r.tier}${r.stone?' + B stone':''}</div>
-      <strong>${rateText(rates[i])}</strong> <small>at ${fmt(amount)} gems</small>
-      <div class="small">50% · ${fmt(r.median)} &nbsp; 90% · ${fmt(r.p90)} gems</div></div>`).join('');
+      <strong>${rateText(rates[i])}</strong> <small>at ${fmt(amount)} CSG</small>
+      <div class="small curveCosts"><span>50% · ${fmt(r.median)} CSG</span><span>90% · ${fmt(r.p90)} CSG</span></div></div>`).join('');
   }
   function pickBudget(e){
     if(!axis)return;
