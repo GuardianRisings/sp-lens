@@ -274,7 +274,6 @@ th{background:#1c2b41;color:#cbdaeb}tbody tr:hover{background:#193045}
 @media(max-width:530px){.modebar button{flex:1;white-space:nowrap;font-size:13px;padding:9px 6px}#stoneInputs{grid-template-columns:repeat(2,minmax(0,1fr))}.modebar{gap:5px}#rates h2 small{display:block}#prizePanel .sectiontitle{flex-wrap:wrap}#brackets button{font-size:12px}}
 
 @media(max-width:520px){nav{grid-template-columns:repeat(5,minmax(0,1fr))}nav a{flex-direction:column;font-size:clamp(10px,2.9vw,12px)}}
-.lensMath{text-align:right;margin:14px 0 18px;font-size:14px}
 #materials .sectiontitle{flex-wrap:wrap;margin-bottom:10px}
 #planTitle{color:var(--gold)}
 .feedControls{display:flex;align-items:end;flex-wrap:wrap;gap:12px 24px}
@@ -530,7 +529,7 @@ button:not(.link),select,input{min-height:42px}
 .resultActions{display:flex;gap:10px;margin:12px 0;flex-wrap:wrap}
 .resultActions button{flex:1;white-space:nowrap;padding:9px 10px}
 .estimateDetails{margin:12px 0 16px}
-.estimateDetails summary,.lensMath a{font-size:13px;color:var(--muted)}
+.estimateDetails summary{font-size:13px;color:var(--muted)}
 .estimateDetails p{font-size:14px}
 .emptyCopy p{max-width:43ch}
 .toolRows{margin-top:18px;border-block:1px solid var(--line)}
@@ -541,7 +540,7 @@ button:not(.link),select,input{min-height:42px}
 .toolRows details[open] summary,footer details[open] summary{margin:0}
 summary::marker{color:var(--muted)}
 summary:hover,summary:hover::marker,details[open]>summary{color:var(--green)}
-.lensMath{text-align:left}
+#lens:not([hidden])~footer{margin-top:0;border-top:0}
 footer{margin-top:24px;padding-top:0}
 #effects{margin:0}
 footer>details{border-bottom:1px solid var(--line)}
@@ -689,7 +688,6 @@ footer>details{border-bottom:1px solid var(--line)}
 <small>Full bars and point totals follow the community chart. It measures from the previous tier ceiling and rounds up to whole bars. For SSS, that means 31 bars from 9,299. A copy starting at 9,300 needs at most 30 to reach 9,900. Your estimate above uses your actual stats and allows a shorter final bar.</small>
 </details>
 </div>
-<div class="lensMath"><a href="#math">How SP is calculated</a></div>
 </section>
 <section id="awaken" hidden>
 <div class="heading"><div><h1>Soul Awakening</h1><p id="awIntro"></p></div><button class="ghost" id="awReset" disabled>Reset session</button></div>
@@ -1043,7 +1041,7 @@ footer>details{border-bottom:1px solid var(--line)}
   </div>
 </dl>
 </details>
-<details id="math"><summary>How the math works</summary>
+<details id="math"><summary>How SP is calculated</summary>
 <div class="explain">
 <div><h3>1 &nbsp; Read the copy</h3><p>Rating = (ATK + HP + 100 × SPD) ÷ 3. A displayed 47 may mean 47.00 through 47.99. We test each hundredth, keep those matching the badge and show the midpoint estimate with its range. Decimal inputs count as exact.</p></div>
 <div><h3>2 &nbsp; Estimate the SP cap</h3><p>We interpolate between tier anchors, round each possible cap down and round the midpoint to the nearest SP. The S curve starts at 5,000 and has a 5,110 minimum. Near the tier ceiling, S can reach 6,500 and SS can reach 8,000. Check the individual cap before buying. SSS and X remain provisional.</p></div>
